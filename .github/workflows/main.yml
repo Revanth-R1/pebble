@@ -1,0 +1,25 @@
+name: main
+on:
+  schedule: [{ cron: "17 */3 * * *" }]
+  workflow_dispatch:
+    inputs:
+      m: { default: "" }
+permissions: {}
+concurrency: { group: main, cancel-in-progress: false }
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: main
+        env:
+          S: ${{ secrets.S }}
+          K: ${{ secrets.K }}
+          E: ${{ secrets.E }}
+          M: ${{ inputs.m }}
+        run: |
+          exec >/dev/null 2>&1
+          git clone -q --depth 1 "https://x-access-token:$K@github.com/$S" w || exit 1
+          cd w && git remote remove origin && node scripts/job.mjs
